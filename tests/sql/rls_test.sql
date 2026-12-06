@@ -329,4 +329,59 @@ select test.ok(not exists (select 1 from storage.objects where name like '%/pm2.
 select test.ok(exists (select 1 from public.activity_log where action = 'attachment_removed' and old_value = 'spec.docx'),
                'removal logged in activity');
 
+-- ---------------------------------------------------------------------
+-- Weekly project updates
+-- ---------------------------------------------------------------------
+select test.ok(public.week_start_of('2026-12-06') = '2026-12-06', 'Sunday is the start of its week');
+select test.ok(public.week_start_of('2026-12-10') = '2026-12-06', 'Thursday belongs to the week starting Sunday');
+select test.ok(public.week_start_of('2026-12-12') = '2026-12-06', 'Saturday belongs to the same week');
+
+select test.as_user(:PM1);
+insert into public.project_updates (project_id, week_start, health, summary, achievements)
+values (:P1, public.week_start_of(current_date) + 2, 'at_risk', 'Week one', 'Did things');
+reset role;
+select test.ok((select week_start from public.project_updates where summary = 'Week one') = public.week_start_of(current_date), 'week normalised to Sunday');
+select test.ok((select created_by = :PM1 and tasks_total = (select count(*) from public.tasks where project_id = :P1)
+                from public.project_updates where summary = 'Week one'), 'author and task counts captured');
+select test.ok((select progress = round(tasks_done * 100.0 / nullif(tasks_total, 0))::int from public.project_updates where summary = 'Week one'),
+               'progress snapshot matches done / total');
+
+select test.as_user(:PM1);
+select test.throws($$insert into public.project_updates (project_id, week_start, summary)
+                     values ('10000000-0000-0000-0000-000000000001', public.week_start_of(current_date) + 4, 'dup')$$, 'only one update per project per week');
+insert into public.project_updates (project_id, week_start, summary)
+values (:P1, public.week_start_of(current_date) + 4, 'Week one, revised')
+on conflict (project_id, week_start) do update set summary = excluded.summary, health = 'on_track';
+insert into public.project_updates (project_id, week_start, summary) values (:P1, public.week_start_of(current_date) - 7, 'Previous week');
+select test.throws($$insert into public.project_updates (project_id, summary) values ('10000000-0000-0000-0000-000000000001', '   ')$$,
+                   'summary is required');
+reset role;
+select test.ok((select summary = 'Week one, revised' and updated_by = :PM1 and health = 'on_track'
+                from public.project_updates where week_start = public.week_start_of(current_date)), 'writing again in the same week edits it');
+select test.ok((select count(*) from public.project_updates where project_id = :P1) = 2, 'history keeps one row per week');
+alter table public.project_updates disable trigger project_updates_prepare;
+update public.project_updates set progress = 7, tasks_done = 1, tasks_total = 14 where summary = 'Previous week';
+alter table public.project_updates enable trigger project_updates_prepare;
+select test.as_user(:PM1);
+update public.project_updates set summary = 'Previous week, typo fixed' where summary = 'Previous week';
+reset role;
+select test.ok((select progress = 7 and tasks_total = 14 from public.project_updates where summary = 'Previous week, typo fixed'),
+               'editing a past week keeps its progress snapshot');
+
+select test.as_user(:PM2);
+select test.ok((select count(*) from public.project_updates) = 2, 'project member reads the updates');
+reset role;
+select test.as_user(:PM3);
+select test.ok((select count(*) from public.project_updates) = 0, 'pm outside the project sees no updates');
+select test.throws($$insert into public.project_updates (project_id, summary) values ('10000000-0000-0000-0000-000000000001', 'x')$$,
+                   'pm outside the project cannot write an update');
+update public.project_updates set summary = 'hijack';
+delete from public.project_updates;
+reset role;
+select test.ok((select count(*) from public.project_updates where summary = 'hijack') = 0
+               and (select count(*) from public.project_updates) = 2, 'outsider cannot edit or delete updates');
+select test.as_user(:M1);
+select test.ok((select count(*) from public.project_updates) = 0, 'team member session sees no updates');
+reset role;
+
 \echo 'all RLS tests passed'

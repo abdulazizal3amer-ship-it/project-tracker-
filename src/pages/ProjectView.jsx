@@ -20,6 +20,7 @@ import { useUsers } from '../lib/users.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { NewTaskModal, TaskDetailModal } from '../components/TaskModals.jsx';
 import Attachments from '../components/Attachments.jsx';
+import ProjectUpdates from '../components/ProjectUpdates.jsx';
 import { Avatar, AvatarStack, DueDate, EmptyState, ErrorBox, PriorityBadge, ProgressBar, Spinner, StatusBadge, UserName } from '../components/ui.jsx';
 import { ProjectFormModal, ProjectStatusBadge } from './Projects.jsx';
 
@@ -477,6 +478,8 @@ export default function ProjectView() {
           <span className="text-xs text-slate-500">{t('projects.tasksCount', { done, total: tasks.length })}</span>
         </div>
       </div>
+
+      <ProjectUpdates project={project} canManage={manager} />
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5">

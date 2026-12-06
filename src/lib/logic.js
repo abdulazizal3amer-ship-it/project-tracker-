@@ -335,3 +335,25 @@ export function formatBytes(bytes) {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(bytes < 10 * 1024 ? 1 : 0)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+// ---------------------------------------------------------------------
+// Weekly project updates — the week starts on Sunday (matches
+// public.week_start_of in 007_project_updates.sql).
+// ---------------------------------------------------------------------
+export const PROJECT_HEALTH = ['on_track', 'at_risk', 'off_track'];
+
+export function weekStartISO(iso = todayISO()) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = Sunday
+  return addDays(iso, -dow);
+}
+
+// Latest update per project, from a list ordered any way.
+export function latestUpdateByProject(updates) {
+  const latest = {};
+  for (const u of updates) {
+    const cur = latest[u.project_id];
+    if (!cur || u.week_start > cur.week_start) latest[u.project_id] = u;
+  }
+  return latest;
+}

@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import * as api from '../lib/api.js';
 import { useAuth } from '../lib/auth.jsx';
-import { buildProjectReport, summarizeReports, TASK_STATUSES, todayISO, toCsv } from '../lib/logic.js';
+import { buildProjectReport, latestUpdateByProject, summarizeReports, TASK_STATUSES, todayISO, toCsv } from '../lib/logic.js';
 import { useAsync } from '../lib/useAsync.js';
 import { useUsers } from '../lib/users.jsx';
 import { useI18n } from '../i18n/index.jsx';
-import { DueDate, ErrorBox, JobLabel, PriorityBadge, ProgressBar, Spinner, StatusBadge, UserName } from '../components/ui.jsx';
+import { DueDate, ErrorBox, HealthBadge, JobLabel, PriorityBadge, ProgressBar, Spinner, StatusBadge, UserName } from '../components/ui.jsx';
 import { ProjectStatusBadge } from './Projects.jsx';
+import { UpdateBody, UpdateMeta } from '../components/ProjectUpdates.jsx';
 
 const STATUS_BAR = { new: 'bg-slate-400', in_progress: 'bg-sky-500', in_review: 'bg-amber-500', done: 'bg-emerald-500' };
 
@@ -70,6 +71,17 @@ function ProjectReport({ report, pageBreak }) {
       </header>
 
       <ProgressBar value={report.progress} />
+
+      <Section title={t('updates.latest')}>
+        {report.latestUpdate ? (
+          <div className="space-y-2 rounded-lg border border-slate-200 p-3">
+            <UpdateMeta update={report.latestUpdate} />
+            <UpdateBody update={report.latestUpdate} />
+          </div>
+        ) : (
+          <p className="text-sm text-slate-500">{t('updates.none')}</p>
+        )}
+      </Section>
 
       <Section title={t('reports.byStatus')}>
         <StatusStrip counts={report.counts} total={report.total} />
@@ -190,7 +202,7 @@ function ProjectReport({ report, pageBreak }) {
 }
 
 function SummaryReport({ reports }) {
-  const { t } = useI18n();
+  const { t, formatDate } = useI18n();
   const { nameOf } = useUsers();
   const sum = summarizeReports(reports);
   return (
@@ -220,6 +232,7 @@ function SummaryReport({ reports }) {
             <th className={th}>{t('reports.total')}</th>
             <th className={th}>{t('status.done')}</th>
             <th className={th}>{t('dashboard.overdue')}</th>
+            <th className={th}>{t('updates.latest')}</th>
             <th className={`${th} w-40`}>{t('projects.progress')}</th>
           </tr>
         </thead>
@@ -234,6 +247,16 @@ function SummaryReport({ reports }) {
               <td className={`${td} tabular-nums`}>{r.total}</td>
               <td className={`${td} tabular-nums`}>{r.counts.done}</td>
               <td className={`${td} tabular-nums ${r.overdue.length ? 'font-semibold text-red-600' : ''}`}>{r.overdue.length}</td>
+              <td className={td}>
+                {r.latestUpdate ? (
+                  <div className="space-y-1">
+                    <HealthBadge health={r.latestUpdate.health} />
+                    <div className="text-xs text-slate-500">{formatDate(r.latestUpdate.week_start)}</div>
+                  </div>
+                ) : (
+                  <span className="text-xs text-slate-400">{t('updates.none')}</span>
+                )}
+              </td>
               <td className={td}>
                 <div className="flex items-center gap-2">
                   <div className="flex-1">
@@ -263,8 +286,13 @@ export default function Reports() {
   const setSelected = (ids) => setParams(ids.length ? { ids: ids.join(',') } : {});
 
   const { data, loading, error, reload } = useAsync(async () => {
-    const [projects, tasks, assignees] = await Promise.all([api.listProjects(), api.listTasks(), api.listAssignees()]);
-    return { projects, tasks, assignees };
+    const [projects, tasks, assignees, updates] = await Promise.all([
+      api.listProjects(),
+      api.listTasks(),
+      api.listAssignees(),
+      api.listProjectUpdates(),
+    ]);
+    return { projects, tasks, assignees, latestUpdates: latestUpdateByProject(updates) };
   }, []);
 
   if (loading && !data) return <Spinner />;
@@ -273,7 +301,7 @@ export default function Reports() {
   const choices = data.projects.filter((p) => showArchived || p.status !== 'archived' || selected.includes(p.id));
   const reports = data.projects
     .filter((p) => selected.includes(p.id))
-    .map((p) => buildProjectReport(p, data.tasks, data.assignees));
+    .map((p) => ({ ...buildProjectReport(p, data.tasks, data.assignees), latestUpdate: data.latestUpdates[p.id] }));
 
   const toggle = (id) => setSelected(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
 

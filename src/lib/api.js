@@ -211,6 +211,31 @@ export async function deleteAttachment(attachment) {
   await supabase.storage.from(BUCKET).remove([attachment.storage_path]);
 }
 
+// Weekly project updates ---------------------------------------------------
+export async function listProjectUpdates(projectId) {
+  const q = supabase.from('project_updates').select('*').order('week_start', { ascending: false });
+  return check(await (projectId ? q.eq('project_id', projectId) : q));
+}
+
+// One update per project per week: saving again in the same week edits it.
+export async function saveProjectUpdate(update) {
+  const row = {
+    project_id: update.project_id,
+    week_start: update.week_start,
+    health: update.health,
+    summary: update.summary.trim(),
+    achievements: update.achievements?.trim() || null,
+    next_steps: update.next_steps?.trim() || null,
+    risks: update.risks?.trim() || null,
+  };
+  return check(await supabase.from('project_updates').upsert(row, { onConflict: 'project_id,week_start' }).select().single());
+}
+
+export async function deleteProjectUpdate(id) {
+  const removed = check(await supabase.from('project_updates').delete().eq('id', id).select('id'));
+  if (!removed.length) throw Object.assign(new Error('forbidden'), { code: '42501' });
+}
+
 // Notifications -----------------------------------------------------------
 export async function listNotifications() {
   return check(await supabase.from('notifications').select('*').order('created_at', { ascending: false }).limit(50));

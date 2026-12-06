@@ -43,6 +43,7 @@ supabase/
   migrations/004_team_members.sql  أعضاء الفريق بدون دخول (مطوّر/محلّل/مختبِر)
   migrations/005_task_schedule.sql تاريخ بداية المهمة وأيام العمل (الجمعة والسبت إجازة)
   migrations/006_attachments.sql   مرفقات المشاريع والمهام (Supabase Storage، حتى 5MB للملف)
+  migrations/007_project_updates.sql التحديث الأسبوعي لكل مشروع وسجلّه
   seed.sql                    ترقية أول حساب إلى مدير نظام
   functions/create-user/      Edge Function لإنشاء الحسابات (تحمل مفتاح الخدمة)
 tests/
@@ -70,6 +71,7 @@ tests/
    - `supabase/migrations/004_team_members.sql`
    - `supabase/migrations/005_task_schedule.sql`
    - `supabase/migrations/006_attachments.sql`
+   - `supabase/migrations/007_project_updates.sql`
 3. من **Authentication → Sign In / Providers**:
    - أوقف **Allow new users to sign up**، فالحسابات ينشئها المدير فقط.
    - اضبط الحد الأدنى لطول كلمة المرور على 8.
