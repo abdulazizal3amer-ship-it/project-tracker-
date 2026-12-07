@@ -72,17 +72,6 @@ function ProjectReport({ report, pageBreak }) {
 
       <ProgressBar value={report.progress} />
 
-      <Section title={t('updates.latest')}>
-        {report.latestUpdate ? (
-          <div className="space-y-2 rounded-lg border border-slate-200 p-3">
-            <UpdateMeta update={report.latestUpdate} />
-            <UpdateBody update={report.latestUpdate} />
-          </div>
-        ) : (
-          <p className="text-sm text-slate-500">{t('updates.none')}</p>
-        )}
-      </Section>
-
       <Section title={t('reports.byStatus')}>
         <StatusStrip counts={report.counts} total={report.total} />
       </Section>
@@ -201,13 +190,43 @@ function ProjectReport({ report, pageBreak }) {
   );
 }
 
+function UpdatesReport({ reports }) {
+  const { t, formatDate } = useI18n();
+  const { nameOf } = useUsers();
+  return (
+    <article className="card space-y-5 p-6 print:break-before-page print:rounded-none print:border-0 print:p-0 print:shadow-none">
+      <h2 className="text-xl font-bold">2. {t('reports.updatesTitle')}</h2>
+      {reports.map((r) => (
+        <section key={r.project.id} className="break-inside-avoid-page space-y-2 border-t border-slate-200 pt-4 first-of-type:border-t-0 first-of-type:pt-0">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="flex items-center gap-2 font-semibold">
+              {r.project.name} <ProjectStatusBadge status={r.project.status} />
+            </h3>
+            <span className="text-xs text-slate-500">
+              {t('projects.manager')}: {nameOf(r.project.manager_id)} · {t('projects.ends', { date: formatDate(r.project.end_date) })}
+            </span>
+          </div>
+          {r.latestUpdate ? (
+            <div className="space-y-2 rounded-lg border border-slate-200 p-3">
+              <UpdateMeta update={r.latestUpdate} />
+              <UpdateBody update={r.latestUpdate} />
+            </div>
+          ) : (
+            <p className="rounded-lg border border-dashed border-slate-300 p-3 text-sm text-slate-500">{t('reports.noUpdate')}</p>
+          )}
+        </section>
+      ))}
+    </article>
+  );
+}
+
 function SummaryReport({ reports }) {
   const { t, formatDate } = useI18n();
   const { nameOf } = useUsers();
   const sum = summarizeReports(reports);
   return (
     <article className="card space-y-5 p-6 print:rounded-none print:border-0 print:p-0 print:shadow-none">
-      <h2 className="text-xl font-bold">{t('reports.summaryTitle')}</h2>
+      <h2 className="text-xl font-bold">1. {t('reports.summaryTitle')}</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           [t('reports.projects'), sum.projects],
@@ -384,9 +403,11 @@ export default function Reports() {
           <div className="hidden text-xs text-slate-500 print:block">
             {t('app.name')} · {t('reports.generated', { date: formatDate(todayISO()), name: profile.full_name })}
           </div>
-          {reports.length > 1 && <SummaryReport reports={reports} />}
+          <SummaryReport reports={reports} />
+          <UpdatesReport reports={reports} />
+          <h2 className="pt-2 text-xl font-bold print:break-before-page">3. {t('reports.detailsTitle')}</h2>
           {reports.map((r, i) => (
-            <ProjectReport key={r.project.id} report={r} pageBreak={reports.length > 1 || i > 0} />
+            <ProjectReport key={r.project.id} report={r} pageBreak={i > 0} />
           ))}
         </div>
       )}

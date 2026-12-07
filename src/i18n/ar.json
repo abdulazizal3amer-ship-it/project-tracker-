@@ -199,7 +199,7 @@
   "reports.csv": "تصدير Excel (CSV)",
   "reports.empty": "اختر مشروعاً واحداً أو أكثر لعرض التقرير.",
   "reports.summaryTitle": "ملخص المشاريع المختارة",
-  "reports.projectReport": "تقرير مشروع",
+  "reports.projectReport": "تفاصيل مهام المشروع",
   "reports.generated": "أُعدّ في {date} بواسطة {name}",
   "reports.projects": "المشاريع",
   "reports.byStatus": "المهام حسب الحالة",
@@ -257,5 +257,8 @@
   "updates.hideHistory": "إخفاء التحديثات السابقة",
   "updates.confirmDelete": "حذف هذا التحديث الأسبوعي؟",
   "updates.latest": "آخر تحديث أسبوعي",
-  "updates.none": "لا يوجد"
+  "updates.none": "لا يوجد",
+  "reports.updatesTitle": "آخر تحديث أسبوعي للمشاريع المختارة",
+  "reports.detailsTitle": "تفاصيل المهام للمشاريع المختارة",
+  "reports.noUpdate": "لا يوجد تحديث أسبوعي لهذا المشروع."
 }

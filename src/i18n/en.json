@@ -199,7 +199,7 @@
   "reports.csv": "Export Excel (CSV)",
   "reports.empty": "Choose one or more projects to see the report.",
   "reports.summaryTitle": "Summary of selected projects",
-  "reports.projectReport": "Project report",
+  "reports.projectReport": "Project task details",
   "reports.generated": "Generated {date} by {name}",
   "reports.projects": "Projects",
   "reports.byStatus": "Tasks by status",
@@ -257,5 +257,8 @@
   "updates.hideHistory": "Hide previous updates",
   "updates.confirmDelete": "Delete this weekly update?",
   "updates.latest": "Latest weekly update",
-  "updates.none": "None"
+  "updates.none": "None",
+  "reports.updatesTitle": "Latest weekly update of selected projects",
+  "reports.detailsTitle": "Task details of selected projects",
+  "reports.noUpdate": "No weekly update for this project."
 }
