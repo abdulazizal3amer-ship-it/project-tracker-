@@ -6,7 +6,7 @@ import { buildProjectReport, latestUpdateByProject, summarizeReports, TASK_STATU
 import { useAsync } from '../lib/useAsync.js';
 import { useUsers } from '../lib/users.jsx';
 import { useI18n } from '../i18n/index.jsx';
-import { DueDate, ErrorBox, HealthBadge, JobLabel, PriorityBadge, ProgressBar, Spinner, StatusBadge, UserName } from '../components/ui.jsx';
+import { DueDate, ErrorBox, HealthBadge, PriorityBadge, ProgressBar, Spinner, StatusBadge } from '../components/ui.jsx';
 import { ProjectStatusBadge } from './Projects.jsx';
 import { UpdateBody, UpdateMeta } from '../components/ProjectUpdates.jsx';
 
@@ -50,6 +50,8 @@ function ProjectReport({ report, pageBreak }) {
   const { t, formatDate } = useI18n();
   const { nameOf } = useUsers();
   const { project } = report;
+  // Overdue tasks are flagged inside the task list (no separate section).
+  const lateDays = Object.fromEntries(report.overdue.map((o) => [o.id, o.daysLate]));
   return (
     <article className={`card space-y-6 p-6 print:rounded-none print:border-0 print:p-0 print:shadow-none ${pageBreak ? 'print:break-before-page' : ''}`}>
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
@@ -74,73 +76,6 @@ function ProjectReport({ report, pageBreak }) {
 
       <Section title={t('reports.byStatus')}>
         <StatusStrip counts={report.counts} total={report.total} />
-      </Section>
-
-      <Section title={t('reports.byMember')}>
-        {report.byMember.length === 0 ? (
-          <p className="text-sm text-slate-500">{t('reports.none')}</p>
-        ) : (
-          <div className="overflow-x-auto print:overflow-visible">
-            <table className="w-full min-w-[32rem] text-sm print:min-w-0">
-            <thead>
-              <tr>
-                <th className={th}>{t('reports.member')}</th>
-                <th className={th}>{t('reports.total')}</th>
-                <th className={th}>{t('reports.open')}</th>
-                <th className={th}>{t('status.done')}</th>
-                <th className={th}>{t('dashboard.overdue')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.byMember.map((m) => (
-                <tr key={m.userId}>
-                  <td className={td}>
-                    <span className="inline-flex items-center gap-2">
-                      <UserName userId={m.userId} /> <JobLabel userId={m.userId} />
-                    </span>
-                  </td>
-                  <td className={`${td} tabular-nums`}>{m.total}</td>
-                  <td className={`${td} tabular-nums`}>{m.open}</td>
-                  <td className={`${td} tabular-nums`}>{m.done}</td>
-                  <td className={`${td} tabular-nums ${m.overdue ? 'font-semibold text-red-600' : ''}`}>{m.overdue}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          </div>
-        )}
-      </Section>
-
-      <Section title={`${t('reports.overdueList')} (${report.overdue.length})`}>
-        {report.overdue.length === 0 ? (
-          <p className="text-sm text-slate-500">{t('reports.none')}</p>
-        ) : (
-          <div className="overflow-x-auto print:overflow-visible">
-            <table className="w-full min-w-[32rem] text-sm print:min-w-0">
-            <thead>
-              <tr>
-                <th className={th}>{t('tasks.title')}</th>
-                <th className={th}>{t('tasks.assignees')}</th>
-                <th className={th}>{t('tasks.due')}</th>
-                <th className={th}>{t('reports.daysLate')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.overdue.map((task) => (
-                <tr key={task.id}>
-                  <td className={td}>
-                    <div className="font-medium">{task.title}</div>
-                    {task.description && <div className="mt-0.5 whitespace-pre-wrap text-xs text-slate-500">{task.description}</div>}
-                  </td>
-                  <td className={td}>{(report.assigneeMap[task.id] ?? []).map(nameOf).join('، ')}</td>
-                  <td className={td}>{formatDate(task.due_date)}</td>
-                  <td className={`${td} font-semibold tabular-nums text-red-600`}>{task.daysLate}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          </div>
-        )}
       </Section>
 
       <Section title={`${t('reports.allTasks')} (${report.total})`}>
@@ -178,6 +113,9 @@ function ProjectReport({ report, pageBreak }) {
                   <td className={`${td} tabular-nums`}>{task.work_days ?? '—'}</td>
                   <td className={td}>
                     <DueDate task={task} />
+                    {lateDays[task.id] > 0 && (
+                      <div className="text-xs font-semibold text-red-600">{t('dashboard.daysLate', { days: lateDays[task.id] })}</div>
+                    )}
                   </td>
                 </tr>
               ))}
