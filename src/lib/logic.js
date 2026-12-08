@@ -357,3 +357,12 @@ export function latestUpdateByProject(updates) {
   }
   return latest;
 }
+
+// Tasks whose start date has arrived but that are still "new" — nobody
+// has moved them to "in progress". Oldest start first.
+export function notStartedTasks(tasks, today = todayISO()) {
+  return tasks
+    .filter((t) => t.status === 'new' && t.start_date && t.start_date <= today)
+    .map((t) => ({ ...t, daysSinceStart: daysBetween(t.start_date, today) }))
+    .sort((a, b) => a.start_date.localeCompare(b.start_date));
+}

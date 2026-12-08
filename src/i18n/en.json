@@ -260,5 +260,10 @@
   "updates.none": "None",
   "reports.updatesTitle": "Latest weekly update of selected projects",
   "reports.detailsTitle": "Task details of selected projects",
-  "reports.noUpdate": "No weekly update for this project."
+  "reports.noUpdate": "No weekly update for this project.",
+  "dashboard.notStarted": "Due to start, not started",
+  "dashboard.noneNotStarted": "No tasks past their start date that are still new.",
+  "dashboard.startedOn": "Start date {date}",
+  "dashboard.daysSinceStart": "{days} day(s) ago",
+  "dashboard.startsToday": "Starts today"
 }

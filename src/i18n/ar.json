@@ -260,5 +260,10 @@
   "updates.none": "لا يوجد",
   "reports.updatesTitle": "آخر تحديث أسبوعي للمشاريع المختارة",
   "reports.detailsTitle": "تفاصيل المهام للمشاريع المختارة",
-  "reports.noUpdate": "لا يوجد تحديث أسبوعي لهذا المشروع."
+  "reports.noUpdate": "لا يوجد تحديث أسبوعي لهذا المشروع.",
+  "dashboard.notStarted": "بدأت ولم تُنفّذ",
+  "dashboard.noneNotStarted": "لا توجد مهام حلّ تاريخ بدايتها وما زالت جديدة.",
+  "dashboard.startedOn": "تاريخ البداية {date}",
+  "dashboard.daysSinceStart": "منذ {days} يوم",
+  "dashboard.startsToday": "تبدأ اليوم"
 }

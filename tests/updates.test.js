@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { latestUpdateByProject, weekStartISO } from '../src/lib/logic.js';
+import { latestUpdateByProject, notStartedTasks, weekStartISO } from '../src/lib/logic.js';
 
 describe('weekly updates', () => {
   it('starts the week on Sunday, like the database', () => {
@@ -18,5 +18,21 @@ describe('weekly updates', () => {
     expect(latest.a.id).toBe(2);
     expect(latest.b.id).toBe(3);
     expect(latestUpdateByProject([])).toEqual({});
+  });
+});
+
+describe('tasks that should have started', () => {
+  const TODAY = '2026-12-08';
+  const tasks = [
+    { id: 'a', status: 'new', start_date: '2026-12-01' },
+    { id: 'b', status: 'new', start_date: '2026-12-08' },
+    { id: 'c', status: 'new', start_date: '2026-12-09' },
+    { id: 'd', status: 'in_progress', start_date: '2026-11-01' },
+    { id: 'e', status: 'new', start_date: null },
+    { id: 'f', status: 'done', start_date: '2026-11-01' },
+    { id: 'g', status: 'new', start_date: '2026-11-20' },
+  ];
+  it('lists new tasks whose start date has arrived, oldest first', () => {
+    expect(notStartedTasks(tasks, TODAY).map((t) => [t.id, t.daysSinceStart])).toEqual([['g', 18], ['a', 7], ['b', 0]]);
   });
 });
